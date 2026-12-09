@@ -1,4 +1,4 @@
-export type { Vehicle, RepairJob, User, EntityMap, ApiResponse } from "@shared/models";
+export type { Vehicle, RepairJob, User, PublicUser, EntityMap, ApiResponse } from "@shared/models";
 
 // ─── DB Row Types (snake_case mirrors DB columns) ─────────────────────────────
 export interface UserRow {

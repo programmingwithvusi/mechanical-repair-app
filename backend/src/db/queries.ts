@@ -1,4 +1,4 @@
-import type { Vehicle, RepairJob, EntityMap, User } from "../types";
+import type { Vehicle, RepairJob, EntityMap, User, PublicUser } from "../types";
 import { getDb } from "./client";
 
 // ─── Generic typed getter ─────────────────────────────────────────────────────
@@ -8,13 +8,13 @@ function getEntity<K extends keyof EntityMap>(type: K, data: EntityMap[K]): Enti
 }
 
 // ─── Row mappers ──────────────────────────────────────────────────────────────
-export function mapUser(row: Record<string, unknown>):
-    User {
-    return getEntity("user", {
+// Maps a users row to what the API may return. The password hash is deliberately left out:
+// the only code that reads it is the login check in routes/auth.ts, which queries it directly.
+export function mapUser(row: Record<string, unknown>): PublicUser {
+    return {
         id: row.id as number,
         username: row.username as string,
-        password: row.password as string
-    })
+    };
 }
 
 export function mapVehicle(row: Record<string, unknown>): Vehicle {
@@ -38,21 +38,21 @@ export function mapRepairJob(row: Record<string, unknown>): RepairJob {
 // ─── User Queries ──────────────────────────────────────────────────────────
 
 export const userQueries = {
-    getAll(): User[] {
-        const rows = getDb().prepare("SELECT * FROM users").all() as Record<string, unknown>[];
+    getAll(): PublicUser[] {
+        const rows = getDb().prepare("SELECT id, username FROM users").all() as Record<string, unknown>[];
         return rows.map(mapUser);
     },
 
-    getById(id: number): User | undefined {
-        const row = getDb().prepare("SELECT * FROM users WHERE id = ?").get(id) as Record<string, unknown> | undefined;
+    getById(id: number): PublicUser | undefined {
+        const row = getDb().prepare("SELECT id, username FROM users WHERE id = ?").get(id) as Record<string, unknown> | undefined;
         return row ? mapUser(row) : undefined;
     },
 
-    create(data: Omit<User, "id">): User {
+    create(data: Omit<User, "id">): PublicUser {
         const { lastInsertRowid } = getDb()
             .prepare("INSERT INTO users (username, password) VALUES (?, ?)")
             .run(data.username, data.password);
-        return getEntity("user", { id: Number(lastInsertRowid), ...data });
+        return { id: Number(lastInsertRowid), username: data.username };
     },
 
     delete(id: number): boolean {

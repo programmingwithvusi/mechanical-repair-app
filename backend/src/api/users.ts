@@ -1,5 +1,5 @@
 import { Router, Request, Response } from "express";
-import type { User, ApiResponse } from "../types";
+import type { User, PublicUser, ApiResponse } from "../types";
 import { userQueries } from "../db/queries";
 import bcrypt from "bcrypt";
 
@@ -8,7 +8,7 @@ const router = Router();
 const SALT_ROUNDS = 10;
 
 // GET /api/user
-router.get("/", (_req: Request, res: Response<ApiResponse<User[]>>) => {
+router.get("/", (_req: Request, res: Response<ApiResponse<PublicUser[]>>) => {
     const data = userQueries.getAll();
     res.json({ data });
 });
@@ -21,7 +21,7 @@ router.get("/:id", (req: Request, res: Response) => {
 });
 
 // POST /api/users
-router.post("/", (req: Request, res: Response<ApiResponse<User>>) => {
+router.post("/", (req: Request, res: Response<ApiResponse<PublicUser>>) => {
     const { username, password } = req.body as Omit<User, "id">;
 
     if (!username || !password) {

@@ -13,6 +13,9 @@ export interface User {
     username: string;
     password: string;
 }
+/** What the API may return about a user. Never includes the password hash. */
+export type PublicUser = Omit<User, "password">;
+
 export interface Vehicle {
     id: number;
     make: string;

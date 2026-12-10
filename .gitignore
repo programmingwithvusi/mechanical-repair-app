@@ -10,3 +10,14 @@ __docker-compose.txt
 __Dockerfile
 __.dockerignore
 __fDockerfile
+
+# Databases are created at runtime (backend/src/db/client.ts) and seeded with `npm run seed`.
+# They hold user records and password hashes, so they never belong in git.
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+data/
+netlify/functions/server/data/

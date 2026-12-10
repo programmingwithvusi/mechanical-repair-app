@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import type { Vehicle, RepairJob, User, ApiResponse } from "@shared/models";
+import type { Vehicle, RepairJob, User, PublicUser, ApiResponse } from "@shared/models";
 
 // Use Vite env variable VITE_API_BASE when provided (e.g. https://api.example.com),
 // otherwise fall back to the relative /api for same-origin or Netlify rewrites.
@@ -32,9 +32,9 @@ async function del(path: string): Promise<void> {
 // ─── Users ─────────────────────────────────────────────────────────────────
 
 export const userService = {
-    getAll: () => get<User[]>("/users"),
-    getById: (id: number) => get<User>(`/users/${id}`),
-    create: (data: Omit<User, "id">) => post<User>("/users", data),
+    getAll: () => get<PublicUser[]>("/users"),
+    getById: (id: number) => get<PublicUser>(`/users/${id}`),
+    create: (data: Omit<User, "id">) => post<PublicUser>("/users", data),
     delete: (id: number) => del(`/users/${id}`),
 };
 
